@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>선문대 계약학과 제미나이 랜딩페이지 제작 특강</title>
   <!-- 웹 폰트 및 아이콘 라이브러리 -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" />
@@ -19,23 +19,27 @@
     html, body {
       width: 100%;
       height: 100%;
+      height: 100dvh;
       font-family: 'Noto Sans KR', sans-serif;
       background-color: #090D16;
       color: #0F172A;
       overflow: hidden;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    /* 프레젠테이션 메인 스테이지 (화면 중앙 배치 및 자동 비율 축소/확대) */
+    /* 프레젠테이션 메인 스테이지 (모바일·태블릿 주소창 높이 100dvh 대응) */
     #presentation-stage {
       width: 100vw;
       height: calc(100vh - 64px);
+      height: calc(100dvh - 64px - env(safe-area-inset-bottom, 0px));
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
       overflow: hidden;
-      padding: 16px;
+      padding: 12px;
+      touch-action: pan-y;
     }
 
     /* 1280x720 고정 비율 슬라이드 캔버스 */
@@ -58,7 +62,7 @@
       overflow: hidden;
       box-sizing: border-box;
       font-family: 'Noto Sans KR', sans-serif;
-      display: none; /* 기본 숨김, active 클래스만 표시 */
+      display: none;
       position: relative;
       user-select: text;
     }
@@ -85,18 +89,23 @@
       color: rgba(203, 213, 225, 0.78);
     }
 
+    @keyframes slideFadeIn {
+      from { opacity: 0.4; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     /* QR 코드 흰색 카드 공통 스타일 */
     .qr-card-box {
       background: #FFFFFF;
       color: #0F172A;
-      border-radius: 22px;
+      border-radius: 20px;
       text-align: center;
       border: 1px solid #E2E8F0;
     }
 
     .qr-img-frame {
       background: #FFFFFF;
-      border: 2px solid #E2E8F0;
+      border: 1.5px solid #E2E8F0;
       border-radius: 14px;
       display: flex;
       align-items: center;
@@ -113,20 +122,14 @@
     }
 
     .qr-url-box {
-      font-family: 'JetBrains Mono', 'Noto Sans KR', monospace;
-      word-break: break-all;
       cursor: pointer;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+      word-break: break-all;
     }
 
     .qr-url-box:hover {
-      border-color: #2563EB !important;
-      background-color: #FFFFFF !important;
-    }
-
-    @keyframes slideFadeIn {
-      from { opacity: 0.4; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+      background-color: #DBEAFE !important;
+      border-color: #3B82F6 !important;
     }
 
     /* 프롬프트 박스 원클릭 복사 및 예시 토글 버튼 스타일 */
@@ -209,7 +212,7 @@
       background: #059669;
     }
 
-    /* 대괄호 내부 예시 슬롯 (초기 빈칸 표시 -> 토글 시 빨간 글씨 표시) */
+    /* 대괄호 내부 예시 슬롯 */
     .example-slot {
       white-space: pre-wrap;
       border-radius: 4px;
@@ -221,24 +224,101 @@
       padding: 0 3px;
     }
 
-    /* 하단 발표자 컨트롤 바 */
+    /* 태블릿·모바일용 좌우 플로팅 화살표 버튼 */
+    .stage-nav-fab {
+      display: none;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #FFFFFF;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      cursor: pointer;
+      z-index: 90;
+      backdrop-filter: blur(4px);
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .stage-nav-fab:active {
+      background: #2563EB;
+    }
+
+    .stage-nav-fab:disabled {
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    #fab-prev { left: 10px; }
+    #fab-next { right: 10px; }
+
+    @media (hover: none) and (pointer: coarse), (max-width: 1024px) {
+      .stage-nav-fab {
+        display: flex;
+      }
+    }
+
+    /* 슬라이드 내 결과 랜딩페이지 연결 버튼 */
+    .open-sample-inline-btn {
+      margin-top: 20px;
+      background: #059669;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 22px;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.28);
+      transition: background 0.2s ease, transform 0.15s ease;
+      align-self: flex-start;
+    }
+
+    .open-sample-inline-btn:hover {
+      background: #047857;
+      transform: translateY(-2px);
+    }
+
+    /* 하단 발표자 컨트롤 바 (모바일·태블릿 하단 고정 및 안전 영역 확보) */
     #control-bar {
-      height: 64px;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      min-height: 64px;
+      height: calc(64px + env(safe-area-inset-bottom, 0px));
+      padding: 8px 20px calc(8px + env(safe-area-inset-bottom, 0px)) 20px;
       background: #111827;
       border-top: 1px solid #1F2937;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 24px;
-      gap: 16px;
+      gap: 12px;
       color: #F8FAFC;
-      z-index: 100;
+      z-index: 120;
     }
 
     .ctrl-group {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .ctrl-group-select {
+      flex: 1 1 auto;
+      min-width: 0;
+      justify-content: center;
     }
 
     .ctrl-btn {
@@ -246,13 +326,15 @@
       color: #F8FAFC;
       border: 1px solid #374151;
       border-radius: 8px;
-      padding: 8px 14px;
+      padding: 9px 14px;
+      min-height: 40px;
       font-family: 'Noto Sans KR', sans-serif;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       transition: background 0.2s ease, border-color 0.2s ease;
     }
@@ -384,42 +466,35 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* 모바일 반응형 컨트롤 바 조정 */
-    @media (max-width: 768px) {
-      #slide-select {
-        max-width: 150px;
-      }
+    /* 모바일·태블릿 반응형 컨트롤 바 조정 */
+    @media (max-width: 1024px) {
       .hide-mobile {
         display: none;
       }
       #control-bar {
-        padding: 0 12px;
+        padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px)) 10px;
+        gap: 6px;
+      }
+      .ctrl-btn {
+        padding: 8px 11px;
+        min-width: 40px;
+      }
+      #slide-select {
+        width: 100%;
+        max-width: 240px;
+        padding: 8px 8px;
+        font-size: 13px;
+      }
+      #slide-counter {
+        min-width: 54px;
+        font-size: 13px;
       }
     }
 
-    /* 슬라이드 내 결과 랜딩페이지 연결 버튼 */
-    .open-sample-inline-btn {
-      margin-top: 20px;
-      background: #059669;
-      color: #FFFFFF;
-      border: none;
-      border-radius: 10px;
-      padding: 13px 22px;
-      font-family: 'Noto Sans KR', sans-serif;
-      font-size: 17px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.28);
-      transition: background 0.2s ease, transform 0.15s ease;
-      align-self: flex-start;
-    }
-
-    .open-sample-inline-btn:hover {
-      background: #047857;
-      transform: translateY(-2px);
+    @media (max-width: 540px) {
+      #slide-select {
+        max-width: 120px;
+      }
     }
 
     /* 결과 랜딩페이지 실시간 미리보기 모달 */
@@ -525,17 +600,22 @@
         size: 1280px 720px;
         margin: 0;
       }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       html, body {
         background: #FFFFFF !important;
         overflow: visible !important;
         height: auto !important;
+        width: 1280px !important;
       }
-      #control-bar, #overview-modal, #sample-preview-modal, #toast-msg, .prompt-actions, .open-sample-inline-btn {
+      #control-bar, #overview-modal, #sample-preview-modal, #toast-msg, .prompt-actions, .open-sample-inline-btn, .stage-nav-fab {
         display: none !important;
       }
       #presentation-stage {
         display: block !important;
-        width: 100% !important;
+        width: 1280px !important;
         height: auto !important;
         padding: 0 !important;
         overflow: visible !important;
@@ -549,9 +629,17 @@
       }
       .slide-container {
         display: flex !important;
+        width: 1280px !important;
+        height: 720px !important;
         page-break-after: always;
         break-after: page;
-        border-bottom: 1px solid #E2E8F0;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        border-bottom: none !important;
+      }
+      .slide-container:last-child {
+        page-break-after: auto;
+        break-after: auto;
       }
     }
   </style>
@@ -563,6 +651,14 @@
 
   <!-- 메인 프레젠테이션 무대 -->
   <main id="presentation-stage">
+    <!-- 태블릿·모바일용 좌우 플로팅 이동 버튼 -->
+    <button type="button" class="stage-nav-fab" id="fab-prev" aria-label="이전 슬라이드" title="이전 슬라이드">
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+    <button type="button" class="stage-nav-fab" id="fab-next" aria-label="다음 슬라이드" title="다음 슬라이드">
+      <i class="fa-solid fa-chevron-right"></i>
+    </button>
+
     <div id="slide-viewport">
 
       <!-- Slide 1: 표지 (우측 QR 흰색 카드 배치) -->
@@ -2527,7 +2623,7 @@
       </button>
     </div>
 
-    <div class="ctrl-group">
+    <div class="ctrl-group ctrl-group-select">
       <label for="slide-select" class="hide-mobile" style="font-size:13px;color:#9CA3AF;">목차 이동:</label>
       <select id="slide-select" aria-label="슬라이드 선택"></select>
     </div>
@@ -2542,8 +2638,8 @@
       <button type="button" class="ctrl-btn" id="btn-overview" title="전체 슬라이드 한눈에 보기 (G)">
         <i class="fa-solid fa-grip"></i> <span class="hide-mobile">전체 보기</span>
       </button>
-      <button type="button" class="ctrl-btn" id="btn-print" title="PDF로 저장 또는 인쇄 (Ctrl+P)">
-        <i class="fa-solid fa-file-pdf"></i> <span class="hide-mobile">PDF 인쇄</span>
+      <button type="button" class="ctrl-btn hide-mobile" id="btn-print" title="PDF로 저장 또는 인쇄 (Ctrl+P)">
+        <i class="fa-solid fa-file-pdf"></i> <span>PDF 인쇄</span>
       </button>
       <button type="button" class="ctrl-btn" id="btn-fullscreen" title="전체화면 전환 (F)">
         <i class="fa-solid fa-expand"></i> <span class="hide-mobile">전체화면</span>
@@ -2632,6 +2728,8 @@
       const viewport = document.getElementById('slide-viewport');
       const prevBtn = document.getElementById('btn-prev');
       const nextBtn = document.getElementById('btn-next');
+      const fabPrevBtn = document.getElementById('fab-prev');
+      const fabNextBtn = document.getElementById('fab-next');
       const counterEl = document.getElementById('slide-counter');
       const selectEl = document.getElementById('slide-select');
       const overviewModal = document.getElementById('overview-modal');
@@ -2643,8 +2741,9 @@
 
       function resizeViewport() {
         if (!stage || !viewport) return;
-        const availW = stage.clientWidth - 32;
-        const availH = stage.clientHeight - 32;
+        const pad = window.innerWidth <= 1024 ? 16 : 32;
+        const availW = stage.clientWidth - pad;
+        const availH = stage.clientHeight - pad;
         const scale = Math.min(availW / 1280, availH / 720, 1.4);
         viewport.style.transform = `scale(${Math.max(scale, 0.2)})`;
       }
@@ -2788,6 +2887,12 @@
         if (nextBtn) {
           nextBtn.disabled = currentIndex === slides.length - 1;
         }
+        if (fabPrevBtn) {
+          fabPrevBtn.disabled = currentIndex === 0;
+        }
+        if (fabNextBtn) {
+          fabNextBtn.disabled = currentIndex === slides.length - 1;
+        }
         if (overviewGrid) {
           overviewGrid.querySelectorAll('.overview-item').forEach((item, idx) => {
             item.classList.toggle('current', idx === currentIndex);
@@ -2911,11 +3016,34 @@
 
       if (prevBtn) prevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
       if (nextBtn) nextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
+      if (fabPrevBtn) fabPrevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
+      if (fabNextBtn) fabNextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
       if (selectEl) selectEl.addEventListener('change', (e) => goToSlide(Number(e.target.value)));
 
-      const btnOverview = document.getElementById('btn-overview');
-      if (btnOverview && overviewModal) {
-        btnOverview.addEventListener('click', () => overviewModal.classList.add('open'));
+      // 태블릿·모바일 좌우 스와이프 제스처 지원
+      let touchStartX = 0;
+      let touchStartY = 0;
+      if (stage) {
+        stage.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+          }
+        }, { passive: true });
+
+        stage.addEventListener('touchend', (e) => {
+          if (e.changedTouches.length !== 1) return;
+          if (document.activeElement && document.activeElement.isContentEditable) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+            if (dx < 0) {
+              goToSlide(currentIndex + 1);
+            } else {
+              goToSlide(currentIndex - 1);
+            }
+          }
+        }, { passive: true });
       }
 
       const btnCloseOverview = document.getElementById('btn-close-overview');
@@ -3155,6 +3283,7 @@
       });
 
       window.addEventListener('resize', resizeViewport);
+      window.addEventListener('orientationchange', () => setTimeout(resizeViewport, 120));
       resizeViewport();
       goToSlide(0);
     }
